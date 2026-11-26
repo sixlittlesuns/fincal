@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>法律金融计算器</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header><div><strong>法律金融计算器</strong><span>HyperFormula</span></div></header>
+<main>
+<div class="intro">
+<h1>金融案件计算工作台</h1>
+<p>上传数据文件，描述要计算的指标，下载可在 Excel 中复算的工作簿。</p>
+</div>
+<div class="workspace">
+<section class="card">
+<h2>计算参数</h2>
+<form id="calculator">
+<label>数据文件<input type="file" id="source" name="file" accept=".csv,.txt,.tsv,.xlsx"></label>
+<p class="hint">支持 XLSX、CSV、TXT、TSV。首行为列名，单文件上限 5 MB。<a href="/example.csv" download>下载示例 CSV</a></p>
+<div class="pair">
+<label id="sheet-label" hidden>工作表<select name="sheet" id="sheet"></select></label>
+<label id="delimiter-label">文本分隔符<select name="delimiter" id="delimiter">
+<option value="auto">自动</option><option value="comma">逗号</option><option value="tab">制表符</option><option value="semicolon">分号</option><option value="pipe">竖线</option>
+</select></label>
+</div>
+<p id="table-info" class="hint" aria-live="polite"></p>
+<label for="question">你想计算什么？</label>
+<textarea id="question" maxlength="1200" rows="3" placeholder="例如：汇总还款金额，或按交易日期和现金流金额计算 XIRR"></textarea>
+<p class="hint" id="ai-status"></p>
+<p class="hint" id="column-guide" hidden></p>
+<button type="button" class="primary" id="plan" disabled>生成计算方案</button>
+<button type="button" class="secondary" id="confirm-formula" hidden>确认并计算</button>
+<details id="preset">
+<summary>使用预设计算工具</summary>
+<label>计算工具<select id="action" name="action">
+<option value="xirr">XIRR · 年化内部收益率</option>
+<option value="xnpv">XNPV · 按实际日期计算净现值</option>
+<option value="irr">IRR · 每期内部收益率</option>
+<option value="npv">NPV · 等间隔现金流净现值</option>
+<option value="lpr">民间借贷 · 一年期 LPR 四倍比较</option>
+<option value="delay">执行利息 · 加倍部分债务利息</option>
+</select></label>
+
+<fieldset id="cash" class="group">
+<div class="pair">
+<label>金额列<select name="amount" id="amount" required></select></label>
+<label id="date-label">日期列<select name="date" id="date" required></select></label>
+</div>
+</fieldset>
+<label id="discount" hidden>折现率<input name="rate" id="discount-rate" placeholder="例如 5% 或 0.05"></label>
+<label class="check" id="zero" hidden><input type="checkbox" name="zero" value="yes">首笔现金流为第 0 期</label>
+<fieldset id="lpr" hidden disabled class="group">
+<div class="pair">
+<label>约定年利率<input name="rate" required placeholder="例如 15%"></label>
+<label>一年期 LPR<input name="lpr" required placeholder="例如 3.45%"></label>
+</div>
+<label>合同成立日<input type="date" name="contract" required></label>
+<label>LPR 公告日期及来源<input name="source" required maxlength="300" placeholder="公告日期、发布机构或链接"></label>
+<label class="check"><input type="checkbox" name="confirm" value="yes" required>我已确认案件适用该规则及 LPR 取值</label>
+</fieldset>
+<fieldset id="delay" hidden disabled class="group">
+<label>该区间尚未清偿的计息基数<input name="base" required inputmode="decimal" placeholder="例如 100000"></label>
+<div class="pair">
+<label>计息开始日<input type="date" name="start" min="2014-08-01" required></label>
+<label>计息结束日<input type="date" name="end" required></label>
+</div>
+<label class="check"><input type="checkbox" name="confirm" value="yes" required>我已核对生效文书，确认基数排除一般债务利息，且区间内余额及计息状态不变</label>
+</fieldset>
+<button id="run" class="secondary" type="submit">运行预设计算</button>
+</details>
+<p id="status" role="status"></p>
+</form>
+</section>
+<section class="card output" aria-live="polite">
+<h2>计算结果与审计</h2>
+<p id="empty">选择计算工具并填写参数，结果、公式和校验信息将在这里显示。</p>
+<div id="result" hidden>
+<p class="metric" id="value"></p>
+<p id="explanation"></p>
+<dl>
+<dt>Excel 公式</dt><dd><code id="formula"></code></dd>
+<dt>规则检查</dt><dd id="flag"></dd>
+<dt id="check-label" hidden>检查公式（计算表 F2）</dt><dd id="check-formula" hidden></dd>
+<dt>输入 SHA-256</dt><dd><code id="hash"></code></dd>
+</dl>
+<p id="rule-wrap" hidden><a id="rule" target="_blank" rel="noopener">查看司法解释</a></p>
+<div class="buttons"><button type="button" id="download-book">下载 Excel 工作簿</button><button type="button" class="secondary" id="download-audit">下载审计 JSON</button></div>
+</div>
+</section>
+</div>
+<details class="card verify">
+<summary>校验已下载的工作簿</summary>
+<form id="verify">
+<div class="pair">
+<label>审计 JSON<input type="file" name="manifest" accept=".json" required></label>
+<label>计算 XLSX<input type="file" name="workbook" accept=".xlsx" required></label>
+</div>
+<button class="secondary">核验签名及工作簿</button>
+<p id="verify-status" role="status"></p>
+</form>
+</details>
+</main>
+</body>
+</html>

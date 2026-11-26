@@ -1,0 +1,25 @@
+{
+  "name": "finance-calculator",
+  "version": "1.0.0",
+  "description": "Auditable Excel-compatible financial calculator",
+  "main": "server.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node --env-file-if-exists=.env server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "GPL-3.0-only",
+  "type": "commonjs",
+  "dependencies": {
+    "csv-parse": "6.2.1",
+    "exceljs": "4.4.0",
+    "express": "5.3.0",
+    "hyperformula": "3.5.0",
+    "multer": "2.5.0",
+    "yauzl": "3.4.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
